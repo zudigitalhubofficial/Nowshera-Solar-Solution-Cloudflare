@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 // Next.js 16 dynamic server rendering control
+export const instant = false;
 
 // Expanded 6-Tier vertical system load comparison data (3kW, 5kW, 6kW, 10kW, 15kW, 20kW)
 const VERTICAL_COMPARISON_CARDS = [

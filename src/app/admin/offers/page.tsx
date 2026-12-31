@@ -4,7 +4,7 @@ import Link from "next/link";
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 import { createClient } from "@/lib/supabase/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import type { DiscountType } from "@/types/database.types";
@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 // Next.js 16 dynamic server rendering control
+export const instant = false;
 
 interface PageProps {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -212,6 +213,8 @@ export default async function AdminOffersPage(props: PageProps) {
         `/admin/offers?error=${encodeURIComponent(insertErr.message)}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
     revalidatePath("/");
     revalidatePath("/admin");
@@ -302,6 +305,8 @@ export default async function AdminOffersPage(props: PageProps) {
         `/admin/offers?error=${encodeURIComponent(updateErr.message)}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
     revalidatePath("/admin");
     redirect(
@@ -351,6 +356,8 @@ export default async function AdminOffersPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
   }
 
@@ -377,6 +384,8 @@ export default async function AdminOffersPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
   }
 
@@ -398,6 +407,8 @@ export default async function AdminOffersPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
   }
 
@@ -419,6 +430,8 @@ export default async function AdminOffersPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
   }
 
@@ -436,6 +449,8 @@ export default async function AdminOffersPage(props: PageProps) {
     if (error) {
       redirect(`/admin/offers?error=${encodeURIComponent(error.message)}`);
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
   }
 
@@ -450,6 +465,8 @@ export default async function AdminOffersPage(props: PageProps) {
     if (error) {
       redirect(`/admin/offers?error=${encodeURIComponent(error.message)}`);
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
     revalidatePath("/admin");
   }
@@ -477,6 +494,8 @@ export default async function AdminOffersPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-offers");
     revalidatePath("/admin/offers");
     revalidatePath("/");
     redirect(

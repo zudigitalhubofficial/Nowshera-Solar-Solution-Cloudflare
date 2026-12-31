@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 // Next.js 16 dynamic server rendering control
+export const instant = false;
 
 // Fallback images for solar hardware items if no image is uploaded
 const FALLBACK_PRODUCT_IMAGE =

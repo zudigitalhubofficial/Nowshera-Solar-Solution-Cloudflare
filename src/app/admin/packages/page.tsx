@@ -2,7 +2,7 @@ import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import Link from "next/link";
 import HomepageToggleButton from "@/components/admin/HomepageToggleButton";
 import { createClient } from "@/lib/supabase/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import type { StockStatus, PublicationStatus } from "@/types/database.types";
@@ -169,6 +169,8 @@ export default async function AdminPackagesPage(props: PageProps) {
         `/admin/packages?error=${encodeURIComponent(error.message)}`
       );
     }
+
+    updateTag("public-packages");
     revalidatePath("/admin/packages");
     redirect(
       `/admin/packages?success=${encodeURIComponent(
@@ -265,6 +267,8 @@ export default async function AdminPackagesPage(props: PageProps) {
         `/admin/packages?error=${encodeURIComponent(error.message)}`
       );
     }
+
+    updateTag("public-packages");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     redirect(
@@ -301,6 +305,8 @@ export default async function AdminPackagesPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-packages");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     redirect(
@@ -326,6 +332,8 @@ export default async function AdminPackagesPage(props: PageProps) {
         `/admin/packages?error=${encodeURIComponent(error.message)}`
       );
     }
+
+    updateTag("public-packages");
     revalidatePath("/admin/packages");
     revalidatePath("/admin/price-history");
     redirect(
@@ -351,6 +359,8 @@ export default async function AdminPackagesPage(props: PageProps) {
         `/admin/packages?error=${encodeURIComponent(error.message)}`
       );
     }
+
+    updateTag("public-packages");
     revalidatePath("/admin/packages");
     redirect(
       `/admin/packages?success=${encodeURIComponent(
@@ -382,6 +392,8 @@ export default async function AdminPackagesPage(props: PageProps) {
         )}`
       );
     }
+
+    updateTag("public-packages");
     revalidatePath("/admin/packages");
     revalidatePath("/");
     redirect(

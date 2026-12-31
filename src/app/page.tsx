@@ -25,6 +25,7 @@ import {
   Check,
 } from "lucide-react";
 
+export const instant = false;
 
 /* -------------------------------------------------------------------------
    14 AUTHENTIC COLORED SOLAR BRANDS (Arranged into 2 Infinite Scroll Rows)
