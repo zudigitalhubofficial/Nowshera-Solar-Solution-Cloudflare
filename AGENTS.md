@@ -21,4 +21,3 @@ Apply these non-negotiable visual rules across the entire Homepage and PublicShe
 
 ---
 
-<!-- END:nextjs-agent-rules -->
