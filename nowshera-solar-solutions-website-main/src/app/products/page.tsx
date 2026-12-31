@@ -1,0 +1,314 @@
+import React from "react";
+import Image from "next/image";
+import PublicShell from "@/components/public/PublicShell";
+import ProductCard from "@/components/public/ProductCard";
+import { getProductsPageData } from "@/lib/public-data";
+import { SITE_IMAGES } from "@/config/siteImages";
+import {
+  MessageCircle,
+  Sliders,
+  Tag,
+  Layers,
+  ArrowRight,
+} from "lucide-react";
+
+// In Next.js 16 with cacheComponents enabled, instant = false controls dynamic rendering
+export const instant = false;
+
+interface ProductSpecs {
+  variants?: string[];
+  tag?: string | null;
+  [key: string]: unknown;
+}
+
+// Category-appropriate fallback image if no image has been uploaded to Supabase Storage yet
+function getCategoryFallbackImage(categorySlug: string, categoryName: string) {
+  const s = (categorySlug + " " + categoryName).toLowerCase();
+  if (s.includes("panel") || s.includes("module") || s.includes("pv")) {
+    return "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80";
+  }
+  if (s.includes("invert")) {
+    return "https://images.unsplash.com/photo-1558441719-8b489c63f7d1?auto=format&fit=crop&w=800&q=80";
+  }
+  if (s.includes("batter") || s.includes("storage") || s.includes("lithium")) {
+    return "https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=800&q=80";
+  }
+  if (
+    s.includes("structure") ||
+    s.includes("mount") ||
+    s.includes("cable") ||
+    s.includes("accessor")
+  ) {
+    return "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=800&q=80";
+  }
+  return "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80";
+}
+
+// Live inventory status badge formatting in clean Blue & White theme
+function getInventoryBadge(status: string) {
+  switch (status) {
+    case "in_stock":
+      return {
+        label: "In Stock",
+        className: "bg-emerald-50 text-emerald-700 border-emerald-300",
+      };
+    case "available_on_order":
+      return {
+        label: "On Order",
+        className: "bg-amber-50 text-amber-700 border-amber-300",
+      };
+    case "out_of_stock":
+    default:
+      return {
+        label: "Out of Stock",
+        className: "bg-rose-50 text-rose-700 border-rose-300",
+      };
+  }
+}
+
+// Short Card Title Simplifier (2-4 words max, easy for Pakistani buyers)
+function simplifyProductName(fullName: string, categoryName: string = ""): string {
+  if (!fullName) return "";
+  const clean = fullName.trim();
+  const lower = clean.toLowerCase();
+
+  // 1. Panels & PV Modules
+  if (lower.includes("longi")) return "LONGi Panels";
+  if (lower.includes("canadian")) return "Canadian Solar";
+  if (lower.includes("jinko")) return "Jinko Solar";
+  if (lower.includes("ja solar") || lower.startsWith("ja ")) return "JA Solar";
+  if (lower.includes("trina")) return "Trina Solar";
+
+  // 2. Inverters
+  if (lower.includes("inverex")) {
+    if (lower.includes("veyron")) return "Inverex Veyron";
+    if (lower.includes("nitrox")) return "Inverex Nitrox";
+    if (lower.includes("aerox")) return "Inverex Aerox";
+    return "Inverex Inverter";
+  }
+  if (lower.includes("knox")) return "Knox Inverter";
+  if (lower.includes("crown")) return "Crown Inverter";
+  if (lower.includes("itel")) return "Itel Inverter";
+  if (lower.includes("growatt")) return "Growatt Inverter";
+  if (lower.includes("huawei")) return "Huawei Inverter";
+  if (lower.includes("sungrow")) return "Sungrow Inverter";
+  if (lower.includes("goodwe")) return "GoodWe Inverter";
+  if (lower.includes("solis")) return "Solis Inverter";
+  if (lower.includes("fronus")) return "Fronus Inverter";
+  if (lower.includes("tesla")) return "Tesla Inverter";
+
+  // 3. Batteries & Storage
+  if (lower.includes("dyness")) return "Dyness Battery";
+  if (lower.includes("pylontech")) return "Pylontech Battery";
+  if (lower.includes("narada")) return "Narada Battery";
+  if (lower.includes("shoto")) return "Shoto Battery";
+  if (lower.includes("phoenix")) return "Phoenix Battery";
+  if (lower.includes("volta")) return "Volta Battery";
+  if (lower.includes("daewoo")) return "Daewoo Battery";
+  if (lower.includes("ags")) return "AGS Battery";
+
+  // 4. Mounting & Electrical Accessories
+  if (
+    lower.includes("structure") ||
+    lower.includes("mount") ||
+    lower.includes("frame") ||
+    lower.includes("channel") ||
+    lower.includes("l2") ||
+    lower.includes("l3")
+  ) {
+    return "Mounting Structure";
+  }
+  if (lower.includes("cable") || lower.includes("wire")) {
+    return "Solar DC Cable";
+  }
+  if (
+    lower.includes("breaker") ||
+    lower.includes("spd") ||
+    lower.includes("protection") ||
+    lower.includes("distribution") ||
+    lower.includes("db box")
+  ) {
+    return "Protection DB Box";
+  }
+
+  // 5. If title already has <= 4 words, keep it
+  const words = clean.split(/\s+/);
+  if (words.length <= 4) return clean;
+
+  // 6. Otherwise filter technical spec tokens and take first 2-3 words
+  const specTokens =
+    /^(mono|perc|bifacial|topcon|n-type|p-type|\d+w|\d+kw|\d+v|\d+ah|series|model|high|voltage|solar|inverter|battery|panel)$/i;
+  const filtered = words.filter(
+    (w, idx) => idx === 0 || !specTokens.test(w.replace(/[^a-zA-Z0-9-]/g, ""))
+  );
+  return filtered.slice(0, 3).join(" ") || words.slice(0, 3).join(" ");
+}
+
+export default async function ProductsPage() {
+  const { categories, products, activeOffers, offerProducts } =
+    await getProductsPageData();
+
+  // Map active promotional offers by product_id
+  const offerMap = new Map(activeOffers.map((o) => [o.id, o]));
+  const productOfferMap = new Map<string, (typeof activeOffers)[0]>();
+  for (const op of offerProducts) {
+    const offer = offerMap.get(op.offer_id);
+    if (offer && !productOfferMap.has(op.product_id)) {
+      productOfferMap.set(op.product_id, offer);
+    }
+  }
+
+  // Group published products by category_id
+  const productsByCategory = new Map<string, typeof products>();
+  for (const cat of categories) {
+    productsByCategory.set(cat.id, []);
+  }
+  for (const prod of products) {
+    if (prod.category_id && productsByCategory.has(prod.category_id)) {
+      productsByCategory.get(prod.category_id)!.push(prod);
+    }
+  }
+
+  return (
+    <PublicShell>
+      {/* -------------------------------------------------------------------
+          HERO SECTION (High-Res Warehouse Image with Clean Clear Overlay)
+      ------------------------------------------------------------------- */}
+      <section className="relative w-full min-h-[360px] sm:aspect-[16/9] sm:max-h-[650px] flex items-center justify-center overflow-hidden bg-slate-900">
+        <Image
+          src={SITE_IMAGES.heroes.products}
+          alt="Solar hardware and monocrystalline panels warehouse"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center brightness-[0.88] contrast-[1.05]"
+        />
+        {/* Clean Navy Slate Overlay (Bright & Clear, matching homepage) */}
+        <div className="absolute inset-0 bg-slate-950/45 z-10" />
+
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3 sm:space-y-4">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+            Solar Hardware &amp; Balance of System
+          </h1>
+
+          <p className="max-w-2xl mx-auto text-xs sm:text-sm md:text-base text-slate-200 font-normal leading-relaxed">
+            A-Grade Tier-1 Solar Panels, Hybrid &amp; On-Grid Inverters, LiFePO4
+            Storage Banks, and Installation Accessories in Direct Wholesale Stock.
+          </p>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------------
+          CATEGORY JUMP BAR (Zero-Gap Sticky under Smart-Scroll Navbar)
+      ------------------------------------------------------------------- */}
+      <nav
+        aria-label="Catalogue categories jump navigation"
+        className="sticky z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 text-xs shadow-xs transition-[top] duration-300 ease-in-out"
+        style={{ top: "var(--nav-offset, 56px)" }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between overflow-x-auto py-2.5 gap-2 sm:gap-3 no-scrollbar">
+            <span className="text-[11px] uppercase font-bold text-slate-500 shrink-0 hidden md:inline-flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5 text-blue-600" />
+              <span>Categories:</span>
+            </span>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {categories.map((cat, idx) => (
+                <a
+                  key={cat.id}
+                  href={`#cat-${cat.slug}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-300 font-medium text-xs transition"
+                >
+                  <span className="font-mono text-[11px] text-blue-600 font-bold">
+                    0{idx + 1}.
+                  </span>
+                  <span>{cat.name}</span>
+                </a>
+              ))}
+            </div>
+
+            <a
+              href="https://wa.me/923195092003?text=Hello%20Nowshera%20Solar,%20please%20send%20me%20today%27s%20daily%20solar%20rate%20sheet."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 font-semibold text-xs transition shrink-0"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Daily Rate Sheet</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* ===================================================================
+          LIVE DATABASE-DRIVEN CATEGORY SECTIONS (Blue & White Theme)
+      =================================================================== */}
+      {categories.map((category, catIdx) => {
+        const categoryProducts = productsByCategory.get(category.id) || [];
+        const isLightAlternate = catIdx % 2 === 1;
+
+        return (
+          <section
+            key={category.id}
+            id={`cat-${category.slug}`}
+            className={`scroll-mt-28 py-12 sm:py-16 border-b border-slate-200 ${
+              isLightAlternate ? "bg-slate-50" : "bg-white"
+            }`}
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+              {/* Section Header */}
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+                <div className="space-y-1.5 max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider border border-blue-200">
+                    <Tag className="w-3.5 h-3.5 text-blue-600" />
+                    Category 0{catIdx + 1} • {category.name}
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    {category.name}
+                  </h2>
+                  {category.description && (
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {category.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="text-xs text-slate-500 font-mono flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span>
+                    {categoryProducts.length}{" "}
+                    {categoryProducts.length === 1 ? "Product" : "Products"} Available
+                  </span>
+                </div>
+              </div>
+
+              {/* Products Grid (Mobile-First: 1 col mobile, 2 col tablet, 3 col desktop) */}
+              {categoryProducts.length === 0 ? (
+                <div className="p-8 text-center bg-white rounded-lg border border-slate-200">
+                  <p className="text-sm text-slate-500 italic">
+                    No products published in {category.name} yet. Direct
+                    wholesale stock arriving soon. Contact WhatsApp desk for
+                    advance booking.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                  {categoryProducts.map((prod) => (
+                    <ProductCard
+                      key={prod.id}
+                      product={prod}
+                      categoryName={category.name}
+                      categorySlug={category.slug}
+                      activeOffer={productOfferMap.get(prod.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </PublicShell>
+  );
+}
