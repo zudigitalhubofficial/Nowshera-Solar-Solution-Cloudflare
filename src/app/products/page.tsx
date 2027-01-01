@@ -12,9 +12,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// In Next.js 16 with cacheComponents enabled, instant = false controls dynamic rendering
-export const instant = false;
-
 interface ProductSpecs {
   variants?: string[];
   tag?: string | null;

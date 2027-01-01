@@ -16,9 +16,6 @@ import {
   Clock,
 } from "lucide-react";
 
-// Next.js 16 dynamic server rendering control
-export const instant = false;
-
 // Fallback images for solar hardware items if no image is uploaded
 const FALLBACK_PRODUCT_IMAGE =
   "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80";

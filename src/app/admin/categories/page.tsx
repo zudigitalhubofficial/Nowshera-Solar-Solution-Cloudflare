@@ -1,7 +1,7 @@
 import React from "react";
 import { requireStaffAuth, requireAdminOrOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { FolderTree, Plus, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import DeleteButton from "@/components/admin/DeleteButton";
@@ -45,7 +45,6 @@ export default async function AdminCategoriesPage({
       is_active: true,
     });
 
-    updateTag("public-categories");
     revalidatePath("/admin/categories");
     revalidatePath("/admin");
     revalidatePath("/products");
@@ -85,7 +84,6 @@ export default async function AdminCategoriesPage({
       redirect(`/admin/categories?error=${encodeURIComponent(msg)}`);
     }
 
-    updateTag("public-categories");
     revalidatePath("/admin/categories");
     revalidatePath("/admin");
     revalidatePath("/products");
@@ -102,7 +100,6 @@ export default async function AdminCategoriesPage({
       .update({ is_active: !currentStatus })
       .eq("id", id);
 
-    updateTag("public-categories");
     revalidatePath("/admin/categories");
     revalidatePath("/products");
   }
@@ -132,7 +129,6 @@ export default async function AdminCategoriesPage({
       );
     }
 
-    updateTag("public-categories");
     revalidatePath("/admin/categories");
     revalidatePath("/admin");
     revalidatePath("/products");

@@ -1,11 +1,6 @@
-import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/server";
 
 export async function getHomePageData() {
-  "use cache";
-  cacheLife({ revalidate: 60, stale: 30, expire: 300 });
-  cacheTag("public-home", "public-products", "public-packages", "public-offers");
-
   const supabase = createPublicClient();
   const nowIso = new Date().toISOString();
 
@@ -74,10 +69,6 @@ export async function getHomePageData() {
 }
 
 export async function getProductsPageData() {
-  "use cache";
-  cacheLife({ revalidate: 60, stale: 30, expire: 300 });
-  cacheTag("public-products", "public-categories", "public-brands", "public-offers");
-
   const supabase = createPublicClient();
   const now = new Date().toISOString();
 
@@ -119,10 +110,6 @@ export async function getProductsPageData() {
 }
 
 export async function getPackagesPageData() {
-  "use cache";
-  cacheLife({ revalidate: 60, stale: 30, expire: 300 });
-  cacheTag("public-packages", "public-products", "public-offers");
-
   const supabase = createPublicClient();
 
   const { data: packagesData } = await supabase
@@ -168,10 +155,6 @@ export async function getPackagesPageData() {
 }
 
 export async function getOffersPageData() {
-  "use cache";
-  cacheLife({ revalidate: 60, stale: 30, expire: 300 });
-  cacheTag("public-offers", "public-products", "public-packages");
-
   const supabase = createPublicClient();
   const now = new Date().toISOString();
 
